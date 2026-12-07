@@ -84,28 +84,8 @@ select{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line);
     <div class="s" id="h-s1"></div>
     <div class="s" id="h-s2"></div>
   </header>
-  <nav class="tabs" role="group" aria-label="เลือกมุมมอง">
-    <button data-tab="trk" aria-pressed="true">Tracking</button>
-    <button data-tab="dec" aria-pressed="false">สาขา Dec</button>
-  </nav>
 
-  <section class="view" id="v-trk">
-    <div class="g2">
-      <div class="card"><div class="lbl">QTY</div><div class="big" id="k-qty"></div><div class="acc" id="k-qtya"></div></div>
-      <div class="card"><div class="lbl">REV (บาท)</div><div class="big" id="k-rev"></div><div class="acc" id="k-reva"></div></div>
-    </div>
-    <div class="card"><h2 class="h" id="t-h"></h2><div class="g2" id="t-tiles"></div><div class="note" style="margin-top:6px">สาขาที่ขายได้วันนี้</div><div class="rows" id="t-shops"></div></div>
-    <div class="card"><h2 class="h">by Region</h2><div class="rows" id="regions"></div></div>
-    <div class="card"><h2 class="h">Shop มียอด / No Sale</h2><div class="g2" id="sold"></div></div>
-    <div class="card"><h2 class="h">Rank Area (%Ach REV)</h2><div class="rows" id="areas"></div></div>
-    <div class="g2">
-      <div class="card"><h2 class="h">Top 5 Model QTY</h2><div id="mq"></div></div>
-      <div class="card"><h2 class="h">Top 5 Model REV</h2><div id="mr"></div></div>
-    </div>
-    <div class="foot" id="foot"></div>
-  </section>
-
-  <section class="view" id="v-dec" hidden>
+  <section class="view" id="v-dec">
     <div class="kpis" id="dk"></div>
     <div class="note" id="d-models"></div>
     <div class="card"><h2 class="h">ความคืบหน้าราย Region / พื้นที่</h2><p class="note">แถวสีเขียวคือยอดรวม Region · พื้นที่เรียงตาม Achievement (ชิ้น)</p>
@@ -161,37 +141,8 @@ $('h-s1').textContent = `Champion Store ${shops.length} สาขา • ยอ�
 $('h-s2').textContent = `${dayLabel(today.d)} • วันนี้ ${today.units} ชิ้น / REV ${short(today.rev)}`;
 $('src').textContent = `ข้อมูล ณ ${dayLabel(today.d)} 2026 · Stock ณ ${D.stock_asof}`;
 
-// Tracking
-$('k-qty').append(document.createTextNode(int(T.units)), el('small', '', ' / ' + int(T.tu)));
-$('k-qtya').textContent = '%Ach ' + pc(T.units / T.tu * 100);
-$('k-rev').textContent = short(T.rev);
-$('k-reva').textContent = `/ ${short(T.ta)} • ${pc(T.rev / T.ta * 100)}`;
-$('t-h').textContent = `ยอดขายวันนี้ (${dayLabel(today.d)})`;
-const tile = (cls, a, b, c, d) => { const t = el('div', 'tile ' + cls); t.append(el('div', 'tt', a), el('div', 'tb', b), el('div', 'ts', c)); if (d) t.append(el('div', 'tw', d)); return t; };
-$('t-tiles').append(
-  tile('tm', 'QTY (ชิ้น)', int(today.units), prev ? `เมื่อวาน (${dayLabel(prev.d)}) ${prev.units} ชิ้น` : ''),
-  tile('to', 'REV (บาท)', int(today.rev), prev ? `เมื่อวาน ${int(prev.rev)}` : ''));
-const tShops = (() => { const m = new Map(); todayLines.forEach(l => { const g = m.get(l.shop_code) || {code: l.shop_code, units: 0, rev: 0}; g.units += l.qty; g.rev += l.net; m.set(l.shop_code, g); }); return [...m.values()].sort((a, b) => b.rev - a.rev); })();
-tShops.forEach(g => { const s = shopMap.get(g.code); const r = el('div', 'r'); r.style.gridTemplateColumns = 'minmax(0,1fr) auto 30px 64px'; r.append(el('span', 'nm', shortName(s.name)), pill(s.group), el('span', 'q', g.units), el('span', 'rv', int(g.rev))); $('t-shops').append(r); });
-
-const regEl = $('regions');
-const rh = el('div', 'r reg hd'); rh.append(el('span'), el('span'), el('span', '', 'REV'), el('span', '', '%Ach REV'), el('span', '', 'QTY'), el('span', '', '%Ach QTY')); regEl.append(rh);
-regions.slice().sort((a, b) => b.rev - a.rev).forEach((g, i) => { const r = el('div', 'r reg'); r.append(el('span', 'no', (i + 1) + '.'), el('span', 'nm', g.key), el('span', 'rv', short(g.rev)), el('span', 'p', pc(g.ar)), el('span', 'q', g.units), el('span', 'p', pc(g.aq))); regEl.append(r); });
-
+// Tracking tab removed
 const ns = shops.filter(s => s.units === 0);
-$('sold').append(
-  tile('tm', `มียอด (${sold.length} Store)`, int(sum(sold, 'units')), `QTY · %Ach ${pc(sum(sold, 'units') / sum(sold, 'tu') * 100)}`, `REV ${short(sum(sold, 'rev'))}`),
-  tile('tn', `No Sale (${ns.length} Store)`, '0', 'ยังไม่มียอดในเดือนนี้', `เป้ารอขาย ${int(sum(ns, 'tu'))} ชิ้น`));
-
-const arEl = $('areas');
-const ah = el('div', 'r ar hd'); ah.append(el('span'), el('span'), el('span', 'pc'), el('span', '', 'REV'), el('span', '', '%Ach'), el('span', '', 'QTY'), el('span', '', '%Ach')); arEl.append(ah);
-areas.slice().sort((a, b) => (b.ar - a.ar) || (b.rev - a.rev)).forEach((g, i) => { const r = el('div', 'r ar'); const pcs = el('span', 'pc'); pcs.append(pill(g.group)); r.title = g.key; r.append(el('span', 'no', i + 1), el('span', 'nm', nameOf(g.key)), pcs, el('span', 'rv', short(g.rev)), el('span', 'p', pc(g.ar)), el('span', 'q', g.units), el('span', 'p', pc(g.aq))); arEl.append(r); });
-
-const top5 = (key, fmt, box) => { const rs = models.slice().sort((a, b) => (b[key] - a[key]) || (key === 'units' ? b.rev - a.rev : b.units - a.units)).slice(0, 5); const max = rs.length ? rs[0][key] : 1; rs.forEach((m, i) => { const row = el('div', 'm'); const mid = el('div'); const mb = el('div', 'mb'); const bar = el('i'); bar.style.width = (m[key] / max * 100) + '%'; mb.append(bar); mid.append(el('div', 'mn', 'SKG ' + m.model), mb); row.append(el('div', 'medal', i + 1), mid, el('div', 'mv', fmt(m[key]))); $(box).append(row); }); return rs[0]; };
-const tq = top5('units', v => int(v), 'mq'), tr = top5('rev', short, 'mr');
-$('foot').append(el('div', '', `${tq.model} นำ QTY ${tq.units} • ${tr.model} นำ REV ${short(tr.rev)}`),
-  el('div', 'o', `Target เฉลี่ย ~${perDay} ชิ้น/วัน • No Sale ${ns.length} / ${shops.length} Store • Stock ที่สาขา ${int(sum(shops, 'stock'))} ชิ้น`));
-
 // สาขา Dec
 const kpi = (label, val, unit, sub) => { const k = el('div', 'kpi'); const kv = el('div', 'kv', val); if (unit) kv.append(el('small', '', ' ' + unit)); k.append(el('div', 'kl', label), kv); if (sub) k.append(el('div', 'ks', sub)); return k; };
 $('dk').append(
@@ -237,11 +188,6 @@ const drawLines = () => {
 };
 selD.onchange = drawLines; drawLines();
 
-// tabs
-document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-  $('v-trk').hidden = b.dataset.tab !== 'trk'; $('v-dec').hidden = b.dataset.tab !== 'dec';
-}));
 </script>
 </body>
 </html>
