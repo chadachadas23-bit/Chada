@@ -99,7 +99,7 @@ select{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line);
     <div class="kpis" id="dk"></div>
     <div class="note" id="d-models"></div>
     <div class="card"><h2 class="h">ความคืบหน้าราย Region / พื้นที่</h2><p class="note">แถวสีเขียวคือยอดรวม Region · พื้นที่เรียงตาม Achievement (ชิ้น)</p>
-      <div class="tw"><table><thead><tr><th>Area</th><th class="n">สาขา</th><th class="n">มียอด</th><th class="n">Target</th><th class="n">Actual</th><th class="n">Ach</th><th class="n">Revenue</th></tr></thead><tbody id="at"></tbody><tfoot id="af"></tfoot></table></div></div>
+      <div class="tw"><table><thead><tr><th>Area</th><th class="n">สาขา</th><th class="n">มียอด</th><th class="n">Target</th><th class="n">Actual</th><th class="n">Ach</th><th class="n">Target REV</th><th class="n">Revenue</th><th class="n">Ach REV</th></tr></thead><tbody id="at"></tbody><tfoot id="af"></tfoot></table></div></div>
     <div class="card"><h2 class="h">Run Rate (RR)</h2><p class="note" id="rr-note"></p>
       <div class="tw"><table class="rrtab"><thead><tr><th>Region</th><th class="n">Target</th><th class="n">MTD</th><th class="n">RR</th><th class="n">%RR</th><th class="n">ต้องขาย<br>/วัน</th></tr></thead><tbody id="rrt"></tbody></table></div></div>
     <div class="card"><h2 class="h">รายสาขา</h2><p class="note">เรียงตามรายได้</p><select id="sel-area" aria-label="เลือกพื้นที่"></select>
@@ -170,12 +170,12 @@ $('d-models').textContent = 'รุ่นที่ขายได้วันน
 const at = $('at');
 order.forEach(gn => {
   const g = regions.find(x => x.key === gn); if (!g) return;
-  const tr = el('tr', 'rg'); [g.key, g.n, g.sold, g.tu, g.units, pc(g.aq), int(g.rev)].forEach((v, i) => tr.append(el('td', i ? 'n' : '', typeof v === 'number' ? int(v) : v))); at.append(tr);
+  const tr = el('tr', 'rg'); [g.key, g.n, g.sold, g.tu, g.units, pc(g.aq), int(g.ta), int(g.rev), pc(g.ar)].forEach((v, i) => tr.append(el('td', i ? 'n' : '', typeof v === 'number' ? int(v) : v))); at.append(tr);
   areas.filter(a => a.group === gn).sort((a, b) => (b.aq - a.aq) || (b.rev - a.rev)).forEach(a => {
-    const r = el('tr'); [a.key, a.n, a.sold, a.tu, a.units, pc(a.aq), int(a.rev)].forEach((v, i) => { const td = el('td', i ? 'n' : 'ind', typeof v === 'number' ? int(v) : v); if (i === 5) td.className = 'n ' + (a.units > 0 ? 'okc' : 'mut'); r.append(td); }); at.append(r);
+    const r = el('tr'); [a.key, a.n, a.sold, a.tu, a.units, pc(a.aq), int(a.ta), int(a.rev), pc(a.ar)].forEach((v, i) => { const td = el('td', i ? 'n' : 'ind', typeof v === 'number' ? int(v) : v); if (i === 5 || i === 8) td.className = 'n ' + (a.units > 0 ? 'okc' : 'mut'); r.append(td); }); at.append(r);
   });
 });
-const ft = el('tr'); ['รวมทุกพื้นที่', shops.length, sold.length, T.tu, T.units, pc(T.units / T.tu * 100), int(T.rev)].forEach((v, i) => ft.append(el('td', i ? 'n' : '', typeof v === 'number' ? int(v) : v))); $('af').append(ft);
+const ft = el('tr'); ['รวมทุกพื้นที่', shops.length, sold.length, T.tu, T.units, pc(T.units / T.tu * 100), int(T.ta), int(T.rev), pc(T.rev / T.ta * 100)].forEach((v, i) => ft.append(el('td', i ? 'n' : '', typeof v === 'number' ? int(v) : v))); $('af').append(ft);
 
 const selA = $('sel-area');
 selA.append(new Option('ทุกพื้นที่', ''), ...[...new Set(shops.map(s => s.area))].map(a => new Option(a, a)));
