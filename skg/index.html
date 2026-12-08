@@ -103,7 +103,7 @@ select{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line);
     <div class="card"><h2 class="h">Run Rate (RR)</h2><p class="note" id="rr-note"></p>
       <div class="tw"><table class="rrtab"><thead><tr><th>Region</th><th class="n">Target</th><th class="n">MTD</th><th class="n">RR</th><th class="n">%RR</th><th class="n">ต้องขาย<br>/วัน</th></tr></thead><tbody id="rrt"></tbody></table></div></div>
     <div class="card"><h2 class="h">รายสาขา</h2><p class="note">เรียงตามรายได้</p><select id="sel-area" aria-label="เลือกพื้นที่"></select>
-      <div class="tw"><table><thead><tr><th>Shop</th><th>Area</th><th class="n">Target</th><th class="n">Actual</th><th class="n">Revenue</th><th class="n">Ach</th><th class="n">Stock</th><th>รุ่นที่ขายได้</th></tr></thead><tbody id="st"></tbody></table></div></div>
+      <div class="tw"><table><thead><tr><th>Shop</th><th>Area</th><th class="n">Target</th><th class="n">Actual</th><th class="n">Ach</th><th class="n">Target REV</th><th class="n">Revenue</th><th class="n">Ach REV</th><th class="n">Stock</th><th>รุ่นที่ขายได้</th></tr></thead><tbody id="st"></tbody></table></div></div>
     <div class="card"><h2 class="h">Stock รายรุ่น</h2><p class="note" id="ms-note"></p><select id="sel-model" aria-label="เลือกรุ่น"></select>
       <div class="tw"><table><thead><tr><th>Shop</th><th class="n">Stock</th><th>Area</th></tr></thead><tbody id="mst"></tbody></table></div></div>
     <div class="card"><h2 class="h">ยอดรายวัน</h2>
@@ -183,8 +183,8 @@ const drawShops = () => {
   const st = $('st'); st.replaceChildren();
   shops.filter(s => !selA.value || s.area === selA.value).sort((a, b) => (b.rev - a.rev) || (b.units - a.units)).forEach(s => {
     const r = el('tr'); const ach = s.units / s.tu * 100;
-    [shortName(s.name), s.area, int(s.tu), int(s.units), int(s.rev), pc(ach), int(s.stock), Object.entries(s.models).map(([m, q]) => q > 1 ? `${m} ×${q}` : m).join(', ') || '—']
-      .forEach((v, i) => { const td = el('td', [2, 3, 4, 5, 6].includes(i) ? 'n' : '', v); if (i === 5) td.className = 'n ' + (s.units > 0 ? 'okc' : 'mut'); r.append(td); });
+    [shortName(s.name), s.area, int(s.tu), int(s.units), pc(ach), int(s.ta), int(s.rev), pc(s.rev / s.ta * 100), int(s.stock), Object.entries(s.models).map(([m, q]) => q > 1 ? `${m} ×${q}` : m).join(', ') || '—']
+      .forEach((v, i) => { const td = el('td', i >= 2 && i <= 8 ? 'n' : '', v); if (i === 4 || i === 7) td.className = 'n ' + (s.units > 0 ? 'okc' : 'mut'); r.append(td); });
     st.append(r);
   });
 };
