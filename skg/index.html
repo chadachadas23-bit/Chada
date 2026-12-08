@@ -80,6 +80,7 @@ select{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line);
 .amb{flex:none;width:96px;height:96px;object-fit:cover;border-radius:14px;border:3px solid rgba(255,255,255,.9);box-shadow:0 4px 14px rgba(0,60,50,.25);background:#fff}
 .amb-cap{font-size:11.5px;font-weight:600;opacity:.95;margin-top:3px;letter-spacing:.02em}
 @media (max-width:520px){.amb{width:78px;height:78px;border-radius:12px}}
+.rrtab th,.rrtab td{padding-left:3px;padding-right:3px;font-size:12px} .rrtab td div{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -99,6 +100,8 @@ select{font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line);
     <div class="note" id="d-models"></div>
     <div class="card"><h2 class="h">ความคืบหน้าราย Region / พื้นที่</h2><p class="note">แถวสีเขียวคือยอดรวม Region · พื้นที่เรียงตาม Achievement (ชิ้น)</p>
       <div class="tw"><table><thead><tr><th>Area</th><th class="n">สาขา</th><th class="n">มียอด</th><th class="n">Target</th><th class="n">Actual</th><th class="n">Ach</th><th class="n">Revenue</th></tr></thead><tbody id="at"></tbody><tfoot id="af"></tfoot></table></div></div>
+    <div class="card"><h2 class="h">Run Rate (RR)</h2><p class="note" id="rr-note"></p>
+      <div class="tw"><table class="rrtab"><thead><tr><th>Region</th><th class="n">Target</th><th class="n">MTD</th><th class="n">RR</th><th class="n">%RR</th><th class="n">ต้องขาย<br>/วัน</th></tr></thead><tbody id="rrt"></tbody></table></div></div>
     <div class="card"><h2 class="h">รายสาขา</h2><p class="note">เรียงตามรายได้</p><select id="sel-area" aria-label="เลือกพื้นที่"></select>
       <div class="tw"><table><thead><tr><th>Shop</th><th>Area</th><th class="n">Target</th><th class="n">Actual</th><th class="n">Revenue</th><th class="n">Ach</th><th class="n">Stock</th><th>รุ่นที่ขายได้</th></tr></thead><tbody id="st"></tbody></table></div></div>
     <div class="card"><h2 class="h">Stock รายรุ่น</h2><p class="note" id="ms-note"></p><select id="sel-model" aria-label="เลือกรุ่น"></select>
@@ -210,6 +213,19 @@ const drawMS = () => {
   rows.forEach(r => { const tr = el('tr'); const q = el('td', 'n ' + (r.q > 0 ? 'okc' : ''), r.q > 0 ? int(r.q) : 'หมด'); if (!r.q) q.style.color = 'var(--bad)'; q.style.fontWeight = '700'; tr.append(el('td', '', shortName(r.s.name)), q, el('td', '', r.s.area)); tb.append(tr); });
 };
 selM.onchange = drawMS; if (selM.options.length) drawMS();
+// run rate
+const rrRow = (name, g, cls) => {
+  const rq = g.units / lastDay * D.days_in_month, rv = g.rev / lastDay * D.days_in_month;
+  const nq = daysLeft > 0 ? Math.max(0, g.tu - g.units) / daysLeft : 0, nv = daysLeft > 0 ? Math.max(0, g.ta - g.rev) / daysLeft : 0;
+  const two = (a, b, color) => { const td = el('td', 'n'); const x = el('div', '', a); x.style.fontWeight = '700'; const y = el('div', '', b); y.style.fontSize = '11px'; y.style.color = 'var(--mut)'; if (color) { x.style.color = color; y.style.color = color; } td.append(x, y); return td; };
+  const tr = el('tr', cls || '');
+  const bad = rv < g.ta || rq < g.tu ? 'var(--bad)' : 'var(--ok)';
+  tr.append(el('td', '', name), two(int(g.ta), int(g.tu) + ' ชิ้น'), two(int(g.rev), int(g.units) + ' ชิ้น'), two(int(rv), int(rq) + ' ชิ้น'), two(pc(rv / g.ta * 100), pc(rq / g.tu * 100), bad), two(int(nv), nq.toFixed(1) + ' ชิ้น'));
+  $('rrt').append(tr);
+};
+rrRow('รวม', T, 'rg');
+order.forEach(gn => { const g = regions.find(x => x.key === gn); if (g) rrRow(gn, g); });
+$('rr-note').textContent = `ตัวบน = Revenue (บาท, ราคา RRP) · ตัวล่าง = ชิ้น · RR = ยอดสะสม ÷ ${lastDay} วัน × ${D.days_in_month} วัน · ต้องขาย/วัน = ส่วนที่ขาด ÷ ${daysLeft} วันที่เหลือ`;
 </script>
 </body>
 </html>
