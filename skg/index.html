@@ -127,6 +127,7 @@ const TU = D.target_per_shop_units, TA = D.target_per_shop_amount;
 
 // per shop
 const shopMap = new Map(D.shops.map(s => [s.code, {...s, units: 0, rev: 0, models: {}, tu: TU, ta: TA}]));
+D.lines = D.lines.filter(l => shopMap.has(l.shop_code)); // champion branches only
 D.lines.forEach(l => { const s = shopMap.get(l.shop_code); if (!s) return; s.units += l.qty; s.rev += l.rrp; s.models[l.model] = (s.models[l.model] || 0) + l.qty; });
 const shops = [...shopMap.values()];
 const sum = (rows, k) => rows.reduce((t, r) => t + r[k], 0);
@@ -195,7 +196,7 @@ const selD = $('sel-date');
 selD.append(new Option('ทุกวัน', ''), ...days.slice().reverse().map(d => new Option(dayLabel(d), d)));
 const drawLines = () => {
   const lt = $('lt'); lt.replaceChildren();
-  D.lines.filter(l => !selD.value || l.date === selD.value).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).forEach(l => {
+  D.lines.filter(l => shopMap.has(l.shop_code) && (!selD.value || l.date === selD.value)).slice().sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).forEach(l => {
     const r = el('tr'); [dayLabel(l.date), shortName(shopMap.get(l.shop_code).name), l.model, int(l.net), int(l.discount), l.promo].forEach((v, i) => r.append(el('td', i === 3 || i === 4 ? 'n' : '', v))); lt.append(r);
   });
 };
